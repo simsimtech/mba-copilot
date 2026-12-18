@@ -259,6 +259,20 @@ export default function Home() {
 
     const userMessage = input.trim();
     setInput('');
+    await sendQuestion(userMessage, scope);
+  };
+
+  /** The "Summarize" button on a document: asks about that one file, whatever is ticked. */
+  const summarizeDocument = (doc: Document) => {
+    if (isLoading) return;
+    void sendQuestion(
+      `Summarize the document "${doc.filename}": its main points, structure and key takeaways.`,
+      [doc.id],
+    );
+  };
+
+  /** Adds the question to the chat and shows the answer; `scope` is the documents to search. */
+  const sendQuestion = async (userMessage: string, scope: string[] | undefined) => {
     setMessages((prev) => [...prev, { role: 'user', content: userMessage }]);
     setIsLoading(true);
     setError(null);
@@ -830,6 +844,8 @@ export default function Home() {
               selectedIds={selectedDocIds}
               onSelectionChange={changeSelection}
               onDelete={deleteDocument}
+              onSummarize={summarizeDocument}
+              summarizeDisabled={isLoading}
               folders={folders}
               onFoldersChange={changeFolders}
               onMove={moveDocuments}

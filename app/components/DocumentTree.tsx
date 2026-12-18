@@ -9,6 +9,7 @@ import {
   FolderOpen,
   FolderPlus,
   Pencil,
+  Sparkles,
   Trash2,
   X,
 } from 'lucide-react';
@@ -37,6 +38,10 @@ interface DocumentTreeProps {
   onSelectionChange: (ids: string[]) => void;
   /** Deletes a document; resolves once that's done. */
   onDelete: (id: string) => Promise<void>;
+  /** Asks the chat to summarize one document. */
+  onSummarize: (doc: Document) => void;
+  /** True while the chat is answering, so a second question can't start. */
+  summarizeDisabled: boolean;
   /** Empty folders kept in this browser: made with "New folder", or emptied by a move. */
   folders: string[];
   /** Changes that list; `update` gets the latest one, even after an await. */
@@ -176,6 +181,8 @@ export default function DocumentTree({
   selectedIds,
   onSelectionChange,
   onDelete,
+  onSummarize,
+  summarizeDisabled,
   folders,
   onFoldersChange,
   onMove,
@@ -446,6 +453,15 @@ export default function DocumentTree({
               {doc.chunks} chunk{doc.chunks !== 1 ? 's' : ''} • {doc.filename}
             </p>
           </div>
+          <button
+            onClick={() => onSummarize(doc)}
+            disabled={summarizeDisabled}
+            className="opacity-0 group-hover:opacity-100 focus:opacity-100 p-1.5 hover:bg-columbia-100 rounded transition-all disabled:opacity-40"
+            title="Summarize this document"
+            aria-label={`Summarize ${node.name}`}
+          >
+            <Sparkles className="w-4 h-4 text-columbia-600" />
+          </button>
           <button
             onClick={() => void deleteDocument(doc.id)}
             disabled={busy}
